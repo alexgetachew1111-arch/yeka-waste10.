@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ወረዳ 10 ፅዳት አስተዳደር - የመስክ ክትትል ሲስተም</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for Graphs -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- SheetJS (xlsx-js-style) for Styled & Auto-width Excel Export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+  <!-- QR Code Generator & Scanner -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" type="text/javascript"></script>
+  <!-- Google Fonts (Noto Sans Ethiopic) -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Noto Sans Ethiopic', sans-serif;
+      background-color: #f3f4f8;
+      position: relative;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      opacity: 0.14;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 600'%3E%3Crect fill='%23ecfdf5' width='1200' height='600'/%3E%3Cg fill='%23059669'%3E%3Cpath d='M0 480 Q300 430 600 480 T1200 460 L1200 600 L0 600 Z' opacity='0.5'/%3E%3Crect x='90' y='240' width='75' height='240' rx='6' opacity='0.35'/%3E%3Crect x='190' y='190' width='90' height='290' rx='6' opacity='0.45'/%3E%3Crect x='305' y='270' width='70' height='210' rx='6' opacity='0.3'/%3E%3Crect x='780' y='210' width='85' height='270' rx='6' opacity='0.4'/%3E%3Crect x='890' y='260' width='75' height='220' rx='6' opacity='0.35'/%3E%3Crect x='990' y='180' width='95' height='300' rx='6' opacity='0.45'/%3E%3C/g%3E%3Cg fill='%2310b981'%3E%3Ccircle cx='460' cy='420' r='45' opacity='0.55'/%3E%3Crect x='454' y='440' width='12' height='50' fill='%23047857'/%3E%3Ccircle cx='560' cy='400' r='55' opacity='0.6'/%3E%3Crect x='553' y='430' width='14' height='60' fill='%23047857'/%3E%3Ccircle cx='670' cy='425' r='42' opacity='0.5'/%3E%3Crect x='664' y='445' width='12' height='45' fill='%23047857'/%3E%3C/g%3E%3Cg fill='%23be185d' opacity='0.55'%3E%3Crect x='715' y='442' width='26' height='34' rx='4'/%3E%3Crect x='712' y='436' width='32' height='6' rx='2'/%3E%3Cpath d='M510 470 L535 415 L541 418 L516 473 Z'/%3E%3Cpath d='M503 472 L522 472 L518 488 L499 488 Z'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: cover;
+      background-position: bottom center;
+      background-repeat: no-repeat;
+      pointer-events: none;
+    }
+    .pink-gradient {
+      background: linear-gradient(135deg, #ec4899 0%, #be185d 100%);
+    }
+    .card-shadow {
+      box-shadow: 0 10px 25px -5px rgba(236, 72, 153, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+    }
+    .tab-active {
+      background-color: #ec4899;
+      color: white;
+      border-color: #ec4899;
+    }
+    #qr-reader video {
+      width: 100% !important;
+      border-radius: 0.5rem;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-gray-800">
+
+  <!-- Top Header -->
+  <header class="pink-gradient shadow-lg sticky top-0 z-50">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center space-x-3 space-x-reverse">
+        <div class="bg-gray-900/25 p-2.5 rounded-xl backdrop-blur-sm border border-amber-300/40">
+          <svg class="w-7 h-7 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold leading-tight text-amber-200 drop-shadow-sm">የየካ ክ/ከተማ ወረዳ 10 ፅዳት አስተዳደር ፅ/ቤት</h1>
+          <p class="text-xs text-emerald-200 font-semibold">ስማርት የመስክ ክትትል፣ ድጋፍና ሪፖርት ማስተዳደሪያ ሲስተም</p>
+        </div>
+      </div>
+      <button id="logoutBtn" onclick="logout()" class="hidden bg-gray-900/85 hover:bg-gray-900 text-amber-200 text-xs font-bold px-3.5 py-2 rounded-lg transition border border-amber-300/30">
+        ውጣ (Logout)
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== 1. LOGIN & ROLE SELECTION SCREEN ==================== -->
+    <section id="loginSection" class="max-w-md mx-auto bg-white/95 backdrop-blur-sm rounded-2xl p-6 card-shadow border border-pink-100">
+      <div class="text-center mb-6">
+        <span class="inline-block px-3 py-1 bg-pink-50 text-pink-600 text-xs font-bold rounded-full mb-2">የመግቢያ ገፅ</span>
+        <h2 class="text-xl font-extrabold text-gray-900">የስራ ድርሻዎን ይምረጡ</h2>
+        <p class="text-xs text-gray-500 mt-1">እንደ የስራ ኃላፊነትዎ መግቢያ ዘዴውን ይጠቀሙ</p>
+      </div>
+
+      <!-- Role Selector Tabs -->
+      <div class="grid grid-cols-2 gap-2 mb-5">
+        <button onclick="selectRole('expert')" id="roleBtn-expert" class="role-tab tab-active py-2.5 px-3 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-1.5">
+          <span>📱</span> ባለሙያ (Expert)
+        </button>
+        <button onclick="selectRole('leader')" id="roleBtn-leader" class="role-tab bg-gray-50 text-gray-700 border-gray-200 py-2.5 px-3 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-1.5">
+          <span>📋</span> ቡድን መሪ (Leader)
+        </button>
+        <button onclick="selectRole('coordinator')" id="roleBtn-coordinator" class="role-tab bg-gray-50 text-gray-700 border-gray-200 py-2.5 px-3 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-1.5">
+          <span>🏛️</span> አስተባባሪ (Coordinator)
+        </button>
+        <button onclick="selectRole('creator')" id="roleBtn-creator" class="role-tab bg-gray-50 text-gray-700 border-gray-200 py-2.5 px-3 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-1.5">
+          <span>⚙️</span> ክሬተር (Creator)
+        </button>
+      </div>
+
+      <!-- Expert QR Login Box (Fixed Camera Scan + Image Upload + Code Entry) -->
+      <div id="expertLoginBox" class="space-y-4">
+        <div class="bg-pink-50/80 border border-pink-200 rounded-xl p-4 text-center">
+          <p class="text-xs font-bold text-pink-800 mb-3">ባለሙያዎች በQR ኮድ ስካን፣ ምስል በመጫን ወይም ኮዱን በመፃፍ ይግቡ</p>
+          
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <!-- Camera Scan Button -->
+            <button type="button" id="startScanBtn" onclick="startQRScanner()" class="py-2.5 px-2 bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 shadow-sm transition">
+              <span>📷</span> በካሜራ ስካን
+            </button>
+            <!-- Upload QR Image Button -->
+            <label for="qrFileUpload" class="cursor-pointer py-2.5 px-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 shadow-sm transition">
+              <span>🖼️</span> QR ምስል ጫን
+            </label>
+            <input type="file" id="qrFileUpload" accept="image/*" onchange="scanQRFromFile(event)" class="hidden" />
+          </div>
+
+          <!-- Camera Scanner Container -->
+          <div id="scannerWrapper" class="hidden mb-3 bg-gray-900 p-2 rounded-xl border border-pink-300">
+            <div id="qr-reader" class="w-full rounded-lg overflow-hidden"></div>
+            <p id="scannerStatusText" class="text-[11px] text-amber-300 font-semibold mt-1.5">ካሜራውን ወደ QR ኮዱ ያቅርቡ...</p>
+            <button type="button" onclick="stopQRScanner()" class="mt-2 w-full py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg">
+              ❌ ካሜራ ዝጋ (Stop Scan)
+            </button>
+          </div>
+          <div id="qr-file-reader" class="hidden"></div>
+
+          <div class="relative flex py-1 items-center">
+            <div class="flex-grow border-t border-pink-200"></div>
+            <span class="flex-shrink mx-2 text-[11px] text-gray-500">ወይም ኮዱን ይፃፉ</span>
+            <div class="flex-grow border-t border-pink-200"></div>
+          </div>
+          <input type="text" id="expertCodeInput" placeholder="የQR መለያ ኮድ ያስገቡ (ምሳሌ: W10-EXP)" class="mt-2 w-full px-3.5 py-2.5 text-sm border border-pink-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 text-center font-bold uppercase" />
+        </div>
+        <button onclick="loginExpert()" class="w-full pink-gradient text-white font-bold py-3 rounded-xl shadow-md hover:opacity-95 transition text-sm">
+          ወደ ባለሙያ ክትትል ገፅ ግባ
+        </button>
+      </div>
+
+      <!-- Password Login Box (Leader, Coordinator, Creator) -->
+      <div id="passwordLoginBox" class="hidden space-y-4">
+        <div>
+          <label id="passwordRoleLabel" class="block text-xs font-bold text-gray-700 mb-1.5">የቡድን መሪ የይለፍ ቃል (Password)</label>
+          <input type="password" id="rolePasswordInput" placeholder="••••" class="w-full px-4 py-3 text-center tracking-widest text-lg font-bold border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500" />
+        </div>
+        <button onclick="loginWithPassword()" class="w-full pink-gradient text-white font-bold py-3 rounded-xl shadow-md hover:opacity-95 transition text-sm">
+          አረጋግጥና ግባ
+        </button>
+      </div>
+    </section>
+
+
+    <!-- ==================== 2. EXPERT FIELD MONITORING VIEW ==================== -->
+    <section id="expertView" class="hidden space-y-6">
+      <div class="bg-white/95 rounded-2xl p-5 card-shadow border-l-4 border-pink-600 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold text-pink-600 bg-pink-50 px-2.5 py-1 rounded-md">የባለሙያ የመስክ ክትትል ቅፅ</span>
+          <h2 class="text-lg font-extrabold text-gray-900 mt-1">ዕለታዊ የፅዳትና ፋሲሊቲ ክትትል ቼክሊስት</h2>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2 text-xs">
+          <div class="flex items-center gap-1.5 font-bold text-emerald-800">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+            <span>GPS መገኛ ቦታ:</span>
+          </div>
+          <p id="gpsCoordsDisplay" class="text-emerald-700 font-mono mt-0.5">በመፈለግ ላይ...</p>
+          <button type="button" onclick="captureGPS()" class="text-[11px] underline text-pink-600 font-bold mt-1">ቦታውን አድስ (Refresh GPS)</button>
+        </div>
+      </div>
+
+      <form id="checklistForm" onsubmit="submitExpertReport(event)" class="bg-white/95 rounded-2xl p-6 card-shadow space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-gray-50 p-4 rounded-xl border border-gray-200">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">የባለሙያው ሙሉ ስም *</label>
+            <input type="text" id="expName" required placeholder="ሙሉ ስም ያስገቡ" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">የክትትል ቀን *</label>
+            <input type="date" id="expDate" required class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">ቀጠና / ብሎክ (Block/Zone) *</label>
+            <input type="text" id="expBlock" required placeholder="ምሳሌ፡ ብሎክ 03 / ቀጠና 2" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 outline-none" />
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <h3 class="text-sm font-extrabold text-pink-700 border-b border-pink-100 pb-2">ዝርዝር የመስክ ክትትል መመዘኛዎች</h3>
+
+          <!-- Item 1 -->
+          <div class="p-4 rounded-xl border border-gray-200 hover:border-pink-300 transition bg-white">
+            <label class="block text-sm font-bold text-gray-800 mb-2">1. የመንገድ ፅዳት ስምሪት መደረጉንና የፅዳት ጥራት መከታተል</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <select id="chk1_status" class="px-3 py-2 text-sm border border-gray-300 rounded-lg font-semibold">
+                <option value="በሚገባ ተከናውኗል (100%)">✅ በሚገባ ተከናውኗል</option>
+                <option value="በከፊል ተከናውኗል (50%)">⚠️ በከፊል ተከናውኗል</option>
+                <option value="አልተከናወነም (0%)">❌ አልተከናወነም</option>
+              </select>
+              <input type="text" id="chk1_note" placeholder="የተገኙ ሰራተኞች ብዛት / አስተያየት..." class="px-3 py-2 text-sm border border-gray-300 rounded-lg" />
+            </div>
+          </div>
+
+          <!-- Item 2 -->
+          <div class="p-4 rounded-xl border border-gray-200 hover:border-pink-300 transition bg-white">
+            <label class="block text-sm font-bold text-gray-800 mb-2">2. የሽርክና ማህበራት ክትትልና ድጋፍ (ቤት ለቤት ቆሻሻ አነሳስ)</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <select id="chk2_status" class="px-3 py-2 text-sm border border-gray-300 rounded-lg font-semibold">
+                <option value="ሙሉ ድጋፍና ክትትል ተደርጓል">✅ ሙሉ ድጋፍና ክትትል ተደርጓል</option>
+                <option value="ክፍተት ታይቶ ማስተካከያ ተሰጥቷል">⚠️ ክፍተት ታይቶ ማስተካከያ ተሰጥቷል</option>
+                <option value="ስራ አልጀመሩም">❌ ስራ አልጀመሩም</option>
+              </select>
+              <input type="text" id="chk2_note" placeholder="የማህበሩ ስም እና የተሰጠ ድጋፍ..." class="px-3 py-2 text-sm border border-gray-300 rounded-lg" />
+            </div>
+          </div>
+
+          <!-- Item 3 -->
+          <div class="p-4 rounded-xl border border-gray-200 hover:border-pink-300 transition bg-white">
+            <label class="block text-sm font-bold text-gray-800 mb-2">3. የቅብብሎሽ ጣቢያ (Transfer Station) የካሜራ (CCTV) መስራት አለመስራት</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <select id="chk3_status" class="px-3 py-2 text-sm border border-gray-300 rounded-lg font-semibold">
+                <option value="ሁሉም ካሜራዎች በትክክል ይሰራሉ">✅ ሁሉም ካሜራዎች በትክክል ይሰራሉ</option>
+                <option value="በከፊል ይሰራሉ / ቴክኒካል ችግር አለ">⚠️ በከፊል ይሰራሉ / ችግር አለ</option>
+                <option value="አይሰራም (በመብራት/ብልሽት)">❌ አይሰራም</option>
+              </select>
+              <input type="text" id="chk3_note" placeholder="የካሜራ ሁኔታ ዝርዝር ማብራሪያ..." class="px-3 py-2 text-sm border border-gray-300 rounded-lg" />
+            </div>
+          </div>
+
+          <!-- Item 4 -->
+          <div class="p-4 rounded-xl border border-gray-200 hover:border-pink-300 transition bg-white">
+            <label class="block text-sm font-bold text-gray-800 mb-2">4. ህገወጥ ቆሻሻ መጣያ ቦታዎችን (Hotspots) ማክሰምና ቁጥጥር</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <select id="chk4_status" class="px-3 py-2 text-sm border border-gray-300 rounded-lg font-semibold">
+                <option value="ህገወጥ መጣያዎች ሙሉ በሙሉ ፀድተው ከስመዋል">✅ ሙሉ በሙሉ ፀድተው ከስመዋል</option>
+                <option value="በከፊል ፀድቷል / ክትትል ይፈልጋል">⚠️ በከፊል ፀድቷል</option>
+                <option value="አዲስ ህገወጥ ክምችት ተገኝቷል">❌ አዲስ ህገወጥ ክምችት ተገኝቷል</option>
+              </select>
+              <input type="text" id="chk4_note" placeholder="የቦታው ልዩ ስም እና የተወሰደ እርምጃ..." class="px-3 py-2 text-sm border border-gray-300 rounded-lg" />
+            </div>
+          </div>
+
+          <!-- Item 5 -->
+          <div class="p-4 rounded-xl border border-gray-200 hover:border-pink-300 transition bg-white">
+            <label class="block text-sm font-bold text-gray-800 mb-2">5. የቅብብሎሽ ጣቢያ ውበት ማስጠበቅ፣ የደስትቢን ክትትልና የዕለት ቆጠራ</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <select id="chk5_status" class="px-3 py-2 text-sm border border-gray-300 rounded-lg font-semibold">
+                <option value="ውበቱ የተጠበቀና ደስትቢኖች የተሟሉ">✅ ውበቱ የተጠበቀና የተሟላ</option>
+                <option value="ጥገና ወይም ፅዳት ይፈልጋል">⚠️ ጥገና/ፅዳት ይፈልጋል</option>
+                <option value="ጉድለት/ብልሽት ተገኝቷል">❌ ጉድለት/ብልሽት ተገኝቷል</option>
+              </select>
+              <input type="number" id="chk5_dustbinCount" min="0" required placeholder="የዕለቱ ደስትቢን ቆጠራ ብዛት *" class="px-3 py-2 text-sm border border-pink-300 rounded-lg font-bold bg-pink-50/40" />
+              <input type="text" id="chk5_note" placeholder="የጣቢያው ውበትና ደስትቢን ሁኔታ..." class="px-3 py-2 text-sm border border-gray-300 rounded-lg" />
+            </div>
+          </div>
+
+          <!-- Item 6 -->
+          <div class="p-4 rounded-xl border border-gray-200 hover:border-pink-300 transition bg-white">
+            <label class="block text-sm font-bold text-gray-800 mb-2">6. የየብሎኮች የዞኒግ (Zoning) ፅዳት አፈፃፀም ክትትል</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <select id="chk6_status" class="px-3 py-2 text-sm border border-gray-300 rounded-lg font-semibold">
+                <option value="ሁሉም ብሎኮች በዞኒንግ መሰረት ፀድተዋል">✅ በዞኒንግ መሰረት ፀድተዋል</option>
+                <option value="አንዳንድ ብሎኮች ላይ ክፍተት አለ">⚠️ አንዳንድ ብሎኮች ላይ ክፍተት አለ</option>
+                <option value="በዞኒንግ መሰረት አልተሰራም">❌ በዞኒንግ መሰረት አልተሰራም</option>
+              </select>
+              <input type="text" id="chk6_note" placeholder="የተጎበኙ ብሎኮች ዝርዝር..." class="px-3 py-2 text-sm border border-gray-300 rounded-lg" />
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full pink-gradient text-white font-extrabold py-3.5 rounded-xl shadow-lg hover:opacity-95 transition text-sm flex items-center justify-center gap-2">
+          <span>📤</span> ሪፖርቱን አጠናቅቅና ወደ ቡድን መሪ ላክ
+        </button>
+      </form>
+    </section>
+
+
+    <!-- ==================== 3. TEAM LEADER VERIFICATION VIEW ==================== -->
+    <section id="leaderView" class="hidden space-y-5">
+      <div class="bg-white/95 rounded-2xl p-5 card-shadow border-l-4 border-amber-500">
+        <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md">የቡድን መሪ ገፅ (Team Leader)</span>
+        <h2 class="text-lg font-extrabold text-gray-900 mt-1">ከባለሙያዎች የተላኩ ሪፖርቶች ማረጋገጫ</h2>
+        <p class="text-xs text-gray-500">የባለሙያውን የመስክ ስራ ትክክለኛነት ካረጋገጡ በኋላ <strong>«አረጋግጥና ወደ አስተባባሪ ላክ»</strong> የሚለውን ይጫኑ።</p>
+      </div>
+      <div id="leaderReportsList" class="space-y-4"></div>
+    </section>
+
+
+    <!-- ==================== 4. COORDINATOR APPROVAL VIEW ==================== -->
+    <section id="coordinatorView" class="hidden space-y-5">
+      <div class="bg-white/95 rounded-2xl p-5 card-shadow border-l-4 border-emerald-600">
+        <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">የአስተባባሪ ገፅ (Coordinator)</span>
+        <h2 class="text-lg font-extrabold text-gray-900 mt-1">በቡድን መሪ የተረጋገጡ ሪፖርቶች ማፅደቂያ</h2>
+        <p class="text-xs text-gray-500">ሪፖርቶቹን ሲያፀድቁ ሳይጠፉ በቋሚ ዳታቤዝ ውስጥ ይቀመጣሉ፤ በኤክስኤልና በግራፍም ይደራጃሉ።</p>
+      </div>
+      <div id="coordinatorReportsList" class="space-y-4"></div>
+    </section>
+
+
+    <!-- ==================== 5. CREATOR / ADMIN & ANALYTICS DASHBOARD ==================== -->
+    <section id="creatorView" class="hidden space-y-6">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white/95 p-4 rounded-2xl card-shadow border-b-4 border-pink-500">
+          <p class="text-xs text-gray-500 font-bold">ጠቅላላ ሪፖርቶች</p>
+          <p id="statTotal" class="text-2xl font-extrabold text-gray-900 mt-1">0</p>
+        </div>
+        <div class="bg-white/95 p-4 rounded-2xl card-shadow border-b-4 border-amber-500">
+          <p class="text-xs text-gray-500 font-bold">በቡድን መሪ የሚታዩ</p>
+          <p id="statPendingLeader" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+        </div>
+        <div class="bg-white/95 p-4 rounded-2xl card-shadow border-b-4 border-blue-500">
+          <p class="text-xs text-gray-500 font-bold">በአስተባባሪ የሚፀድቁ</p>
+          <p id="statPendingCoord" class="text-2xl font-extrabold text-blue-600 mt-1">0</p>
+        </div>
+        <div class="bg-white/95 p-4 rounded-2xl card-shadow border-b-4 border-emerald-500">
+          <p class="text-xs text-gray-500 font-bold">የፀደቁ (Approved)</p>
+          <p id="statApproved" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+        </div>
+      </div>
+
+      <div class="bg-white/95 rounded-2xl p-6 card-shadow space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-4">
+          <div>
+            <h3 class="text-base font-extrabold text-gray-900">📊 የስራ አፈፃፀም ግራፍ እና ፕሮፌሽናል የኤክስኤል ሪፖርት</h3>
+            <p class="text-xs text-gray-500">የተፈለገውን የጊዜ ገደብ መርጠው በጥራት የተዘጋጀ ከለርድ ኤክስኤል (Excel) ያውርዱ</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="reportPeriodFilter" onchange="updateAnalyticsChart()" class="px-3 py-2 text-xs font-bold border border-pink-300 rounded-xl bg-pink-50 text-pink-900 outline-none">
+              <option value="all">ሁሉም ጊዜ (All Time)</option>
+              <option value="weekly">ሳምንታዊ (Weekly - 7 ቀን)</option>
+              <option value="monthly">ወርሃዊ (Monthly - 30 ቀን)</option>
+              <option value="quarterly">ሩብ ዓመት (Quarterly - 3 ወር)</option>
+              <option value="sixMonths">የ6 ወር (6 Months)</option>
+              <option value="nineMonths">የ9 ወር (9 Months)</option>
+              <option value="yearly">ዓመታዊ (Yearly - 12 ወር)</option>
+            </select>
+            <button onclick="exportStyledExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shadow flex items-center gap-1.5 transition">
+              <span>📥</span> በኤክስኤል አውርድ (Excel)
+            </button>
+          </div>
+        </div>
+
+        <div class="w-full h-64">
+          <canvas id="performanceChart"></canvas>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white/95 rounded-2xl p-6 card-shadow space-y-4">
+          <h3 class="text-sm font-extrabold text-gray-900 border-b pb-2">🔐 የሁሉም ተጠቃሚዎች ፓስወርድ መቀየሪያ</h3>
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="font-bold text-gray-700">የቡድን መሪ ፓስወርድ (ነባሪ: 1111)</label>
+              <input type="text" id="setPassLeader" class="mt-1 w-full px-3 py-2 border rounded-lg font-bold" />
+            </div>
+            <div>
+              <label class="font-bold text-gray-700">የአስተባባሪ ፓስወርድ (ነባሪ: 2222)</label>
+              <input type="text" id="setPassCoord" class="mt-1 w-full px-3 py-2 border rounded-lg font-bold" />
+            </div>
+            <div>
+              <label class="font-bold text-gray-700">የክሬተር ፓስወርድ (ነባሪ: 3333)</label>
+              <input type="text" id="setPassCreator" class="mt-1 w-full px-3 py-2 border rounded-lg font-bold" />
+            </div>
+            <div>
+              <label class="font-bold text-gray-700">የባለሙያ QR መለያ ኮድ (ነባሪ: W10-EXP)</label>
+              <input type="text" id="setExpCode" class="mt-1 w-full px-3 py-2 border rounded-lg font-bold uppercase" />
+            </div>
+            <button onclick="savePasswords()" class="w-full pink-gradient text-white font-bold py-2.5 rounded-xl shadow">
+              ለውጦችን አስቀምጥ (Save Passwords)
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white/95 rounded-2xl p-6 card-shadow space-y-4 flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-extrabold text-gray-900 border-b pb-2">📲 የባለሙያ መግቢያ QR ኮድ እና የዳታቤዝ ግንኙነት</h3>
+            <div class="flex items-center gap-4 mt-4 bg-pink-50/60 p-3 rounded-xl border border-pink-100">
+              <div id="qrcodeContainer" class="bg-white p-2 rounded-lg shadow-sm"></div>
+              <div class="text-xs space-y-1">
+                <p class="font-extrabold text-pink-800">የባለሙያዎች መግቢያ QR</p>
+                <p class="text-gray-600">ባለሙያዎች ይህንን QR ስካን በማድረግ ወይም ምስሉን በመጫን (Upload) በቀጥታ ወደ ቼክሊስቱ ይገባሉ።</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t space-y-2">
+            <label class="block text-xs font-bold text-gray-700">☁️ Google Sheets Web App URL (የደመና ዳታቤዝ ማገናኛ)</label>
+            <input type="url" id="googleSheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 text-xs border rounded-lg" />
+            <button onclick="saveGoogleSheetUrl()" class="w-full bg-gray-900 text-white text-xs font-bold py-2.5 rounded-xl hover:bg-gray-800">
+              የGoogle Sheets ዳታቤዝ አገናኝ
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white/95 rounded-2xl p-6 card-shadow">
+        <h3 class="text-sm font-extrabold text-gray-900 mb-3">📑 አጠቃላይ የተመዘገቡ ሪፖርቶች ዝርዝር</h3>
+        <div id="creatorMasterList" class="space-y-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-gray-900 text-white py-5 mt-12 border-t-4 border-pink-600">
+    <div class="max-w-5xl mx-auto px-4 text-center space-y-1">
+      <p class="text-xs text-gray-300">የየካ ክ/ከተማ ወረዳ 10 ፅዳት አስተዳደር ፅ/ቤት - ዲጂታል የክትትልና ድጋፍ ሲስተም</p>
+      <p class="text-xs font-bold text-pink-400">Developed & Created by: Alex Getachew</p>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT LOGIC & DATABASE ==================== -->
+  <script>
+    const DEFAULT_CONFIG = {
+      leaderPass: '1111',
+      coordPass: '2222',
+      creatorPass: '3333',
+      expertCode: 'W10-EXP',
+      googleSheetUrl: 'https://script.google.com/macros/s/AKfycbwAQLD8acVXYQKjUcyfodtU9Cqcp5L_RS5XT2zWBkY82rsqAwRlaLaOqZ8f5b_S52Be2A/exec'
+    };
+
+    function getConfig() {
+      const saved = localStorage.getItem('w10_sanitation_config');
+      const parsed = saved ? JSON.parse(saved) : { ...DEFAULT_CONFIG };
+      if (!parsed.googleSheetUrl) {
+        parsed.googleSheetUrl = DEFAULT_CONFIG.googleSheetUrl;
+        saveConfig(parsed);
+      }
+      return parsed;
+    }
+
+    function saveConfig(cfg) {
+      localStorage.setItem('w10_sanitation_config', JSON.stringify(cfg));
+    }
+
+    function getReports() {
+      const saved = localStorage.getItem('w10_sanitation_reports');
+      return saved ? JSON.parse(saved) : [];
+    }
+
+    function saveReports(reports) {
+      localStorage.setItem('w10_sanitation_reports', JSON.stringify(reports));
+    }
+
+    let selectedRole = 'expert';
+    let html5QrCode = null;
+    let isScanning = false;
+
+    function selectRole(role) {
+      stopQRScanner();
+      selectedRole = role;
+      document.querySelectorAll('.role-tab').forEach(btn => {
+        btn.classList.remove('tab-active');
+        btn.classList.add('bg-gray-50', 'text-gray-700', 'border-gray-200');
+      });
+      const activeBtn = document.getElementById(`roleBtn-${role}`);
+      activeBtn.classList.add('tab-active');
+      activeBtn.classList.remove('bg-gray-50', 'text-gray-700', 'border-gray-200');
+
+      if (role === 'expert') {
+        document.getElementById('expertLoginBox').classList.remove('hidden');
+        document.getElementById('passwordLoginBox').classList.add('hidden');
+      } else {
+        document.getElementById('expertLoginBox').classList.add('hidden');
+        document.getElementById('passwordLoginBox').classList.remove('hidden');
+        const labels = {
+          leader: 'የቡድን መሪ የይለፍ ቃል (Password)',
+          coordinator: 'የአስተባባሪ የይለፍ ቃል (Password)',
+          creator: 'የክሬተር የይለፍ ቃል (Password)'
+        };
+        document.getElementById('passwordRoleLabel').innerText = labels[role];
+        document.getElementById('rolePasswordInput').value = '';
+      }
+    }
+
+    // Improved Mobile Camera QR Scanner with Auto-Fallback
+    async function startQRScanner() {
+      if (isScanning) return;
+
+      // Check secure context (HTTPS or localhost)
+      if (window.location.protocol === 'file:' || window.location.protocol === 'content:') {
+        alert("⚠️ ፋይሉን በቀጥታ ከስልክ ማህደር (file://) ስለከፈቱት ብራውዘሩ ካሜራውን ዘግቶታል። እባክዎ በGitHub Pages ሊንክ (https://...) ይክፈቱት ወይም 'QR ምስል ጫን' የሚለውን ይጠቀሙ።");
+        return;
+      }
+
+      const wrapper = document.getElementById('scannerWrapper');
+      const statusText = document.getElementById('scannerStatusText');
+      wrapper.classList.remove('hidden');
+      statusText.innerText = "ካሜራ በመክፈት ላይ... እባክዎ ፍቃድ (Allow) ይስጡ";
+
+      const scanConfig = {
+        fps: 12,
+        qrbox: (viewfinderWidth, viewfinderHeight) => {
+          const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+          const size = Math.max(160, Math.floor(minEdge * 0.72));
+          return { width: size, height: size };
+        },
+        aspectRatio: 1.0
+      };
+
+      const onScanSuccess = (decodedText) => {
+        document.getElementById('expertCodeInput').value = decodedText.trim();
+        stopQRScanner().then(() => {
+          loginExpert();
+        });
+      };
+
+      const onScanFailure = () => {
+        // Ignore frame-by-frame scan misses
+      };
+
+      try {
+        html5QrCode = new Html5Qrcode("qr-reader");
+        isScanning = true;
+
+        // Try back camera first
+        try {
+          await html5QrCode.start(
+            { facingMode: "environment" },
+            scanConfig,
+            onScanSuccess,
+            onScanFailure
+          );
+          statusText.innerText = "📷 ካሜራው ተከፍቷል — የQR ኮዱን ከፊት ለፊት ያድርጉ";
+        } catch (envErr) {
+          // Fallback: enumerate available cameras and pick the last/back one
+          const cameras = await Html5Qrcode.getCameras();
+          if (cameras && cameras.length > 0) {
+            const backCam = cameras.find(c => /back|rear|environment/i.test(c.label)) || cameras[cameras.length - 1];
+            await html5QrCode.start(
+              backCam.id,
+              scanConfig,
+              onScanSuccess,
+              onScanFailure
+            );
+            statusText.innerText = "📷 ካሜራው ተከፍቷል — የQR ኮዱን ከፊት ለፊት ያድርጉ";
+          } else {
+            throw new Error("No camera found");
+          }
+        }
+      } catch (err) {
+        isScanning = false;
+        wrapper.classList.add('hidden');
+        alert("❌ ካሜራውን መክፈት አልተቻለም። የብራውዘሩን የካሜራ ፍቃድ (Camera Permission) መፈቀዱን ያረጋግጡ ወይም 'QR ምስል ጫን' የሚለውን ይጠቀሙ።");
+      }
+    }
+
+    async function stopQRScanner() {
+      const wrapper = document.getElementById('scannerWrapper');
+      if (html5QrCode && isScanning) {
+        try {
+          await html5QrCode.stop();
+          html5QrCode.clear();
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+      isScanning = false;
+      wrapper.classList.add('hidden');
+    }
+
+    function scanQRFromFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const fileScanner = new Html5Qrcode("qr-file-reader");
+      fileScanner.scanFile(file, true)
+        .then(decodedText => {
+          document.getElementById('expertCodeInput').value = decodedText.trim();
+          fileScanner.clear();
+          loginExpert();
+        })
+        .catch(() => {
+          alert("❌ በተጫነው ምስል ውስጥ ትክክለኛ የQR ኮድ ማግኘት አልተቻለም። እባክዎ ጥራት ያለው የQR ምስል ይምረጡ።");
+          fileScanner.clear();
+        });
+      event.target.value = '';
+    }
+
+    function loginExpert() {
+      const cfg = getConfig();
+      const code = document.getElementById('expertCodeInput').value.trim().toUpperCase();
+      if (code === cfg.expertCode.toUpperCase()) {
+        stopQRScanner();
+        openDashboard('expertView');
+        document.getElementById('expDate').valueAsDate = new Date();
+        captureGPS();
+      } else {
+        alert("❌ የተሳሳተ የQR መለያ ኮድ ነው! እባክዎ ትክክለኛውን ኮድ ያስገቡ።");
+      }
+    }
+
+    function loginWithPassword() {
+      const cfg = getConfig();
+      const pass = document.getElementById('rolePasswordInput').value.trim();
+      if (selectedRole === 'leader' && pass === cfg.leaderPass) {
+        openDashboard('leaderView');
+        renderLeaderReports();
+      } else if (selectedRole === 'coordinator' && pass === cfg.coordPass) {
+        openDashboard('coordinatorView');
+        renderCoordinatorReports();
+      } else if (selectedRole === 'creator' && pass === cfg.creatorPass) {
+        openDashboard('creatorView');
+        loadCreatorDashboard();
+      } else {
+        alert("❌ የተሳሳተ የይለፍ ቃል (Password) አስገብተዋል!");
+      }
+    }
+
+    function openDashboard(viewId) {
+      ['loginSection', 'expertView', 'leaderView', 'coordinatorView', 'creatorView'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(viewId).classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.remove('hidden');
+    }
+
+    function logout() {
+      stopQRScanner();
+      ['expertView', 'leaderView', 'coordinatorView', 'creatorView'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById('loginSection').classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.add('hidden');
+    }
+
+    // GPS Geolocation Capture
+    let currentGPS = { lat: 'አልተመዘገበም', lng: '', mapUrl: '' };
+
+    function captureGPS() {
+      const display = document.getElementById('gpsCoordsDisplay');
+      display.innerText = "ቦታውን በመፈለግ ላይ...";
+      if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const lat = pos.coords.latitude.toFixed(6);
+            const lng = pos.coords.longitude.toFixed(6);
+            currentGPS = {
+              lat,
+              lng,
+              mapUrl: `https://maps.google.com/?q=${lat},${lng}`
+            };
+            display.innerText = `${lat}, ${lng} (ተረጋግጧል)`;
+          },
+          () => {
+            display.innerText = "GPS አልተፈቀደም (እባክዎ Location ያብሩ)";
+          },
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      } else {
+        display.innerText = "ስልኩ GPS አይደግፍም";
+      }
+    }
+
+    function submitExpertReport(e) {
+      e.preventDefault();
+      const report = {
+        id: 'REP-' + Date.now(),
+        expertName: document.getElementById('expName').value.trim(),
+        date: document.getElementById('expDate').value,
+        block: document.getElementById('expBlock').value.trim(),
+        gps: currentGPS.lat !== 'አልተመዘገበም' ? `${currentGPS.lat}, ${currentGPS.lng}` : 'GPS አልተመዘገበም',
+        mapUrl: currentGPS.mapUrl,
+        chk1: `${document.getElementById('chk1_status').value} (${document.getElementById('chk1_note').value || '-'})`,
+        chk2: `${document.getElementById('chk2_status').value} (${document.getElementById('chk2_note').value || '-'})`,
+        chk3: `${document.getElementById('chk3_status').value} (${document.getElementById('chk3_note').value || '-'})`,
+        chk4: `${document.getElementById('chk4_status').value} (${document.getElementById('chk4_note').value || '-'})`,
+        dustbinCount: Number(document.getElementById('chk5_dustbinCount').value),
+        chk5: `${document.getElementById('chk5_status').value} (${document.getElementById('chk5_note').value || '-'})`,
+        chk6: `${document.getElementById('chk6_status').value} (${document.getElementById('chk6_note').value || '-'})`,
+        status: 'pending_leader',
+        leaderVerifiedAt: null,
+        coordinatorApprovedAt: null
+      };
+
+      const reports = getReports();
+      reports.unshift(report);
+      saveReports(reports);
+      syncToGoogleSheets(report);
+
+      alert("✅ ሪፖርቱ በተሳካ ሁኔታ ተመዝግቦ ወደ ቡድን መሪ እና Google Sheets ተልኳል!");
+      document.getElementById('checklistForm').reset();
+      document.getElementById('expDate').valueAsDate = new Date();
+    }
+
+    function renderLeaderReports() {
+      const container = document.getElementById('leaderReportsList');
+      const reports = getReports().filter(r => r.status === 'pending_leader');
+      if (reports.length === 0) {
+        container.innerHTML = `<div class="bg-white/95 p-8 rounded-2xl text-center text-sm text-gray-500 card-shadow">በአሁኑ ሰዓት ማረጋገጫ የሚጠብቅ አዲስ ሪፖርት የለም።</div>`;
+        return;
+      }
+      container.innerHTML = reports.map(r => `
+        <div class="bg-white/95 rounded-2xl p-5 card-shadow border border-amber-200 space-y-3">
+          <div class="flex flex-wrap justify-between items-center border-b pb-2 gap-2">
+            <div>
+              <span class="text-xs font-bold bg-pink-100 text-pink-800 px-2.5 py-0.5 rounded-full">${r.date}</span>
+              <h3 class="text-base font-extrabold text-gray-900 mt-1">ባለሙያ: ${r.expertName} | ቀጠና: ${r.block}</h3>
+            </div>
+            <span class="text-xs font-mono bg-gray-100 px-2.5 py-1 rounded-lg">📍 GPS: ${r.gps}</span>
+          </div>
+          <ul class="text-xs space-y-1.5 text-gray-700">
+            <li><strong>1. መንገድ ፅዳት:</strong> ${r.chk1}</li>
+            <li><strong>2. ሽርክና ማህበራት:</strong> ${r.chk2}</li>
+            <li><strong>3. የጣቢያ ካሜራ:</strong> ${r.chk3}</li>
+            <li><strong>4. ህገወጥ መጣያ ማክሰም:</strong> ${r.chk4}</li>
+            <li><strong>5. ጣቢያ ውበትና ደስትቢን (${r.dustbinCount} ቆጠራ):</strong> ${r.chk5}</li>
+            <li><strong>6. የብሎኮች ዞኒንግ:</strong> ${r.chk6}</li>
+          </ul>
+          <button onclick="verifyByLeader('${r.id}')" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-extrabold py-2.5 rounded-xl text-xs shadow transition">
+            ✅ ባለሙያው መስራቱን አረጋግጥና ወደ አስተባባሪ ላክ
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function verifyByLeader(id) {
+      const reports = getReports();
+      const idx = reports.findIndex(r => r.id === id);
+      if (idx !== -1) {
+        reports[idx].status = 'pending_coordinator';
+        reports[idx].leaderVerifiedAt = new Date().toLocaleString();
+        saveReports(reports);
+        syncToGoogleSheets(reports[idx]);
+        alert("✅ ተረጋግጦ ወደ አስተባባሪ ተልኳል!");
+        renderLeaderReports();
+      }
+    }
+
+    function renderCoordinatorReports() {
+      const container = document.getElementById('coordinatorReportsList');
+      const reports = getReports().filter(r => r.status === 'pending_coordinator');
+      if (reports.length === 0) {
+        container.innerHTML = `<div class="bg-white/95 p-8 rounded-2xl text-center text-sm text-gray-500 card-shadow">በቡድን መሪ ተረጋግጦ ማፅደቂያ የሚጠብቅ ሪፖርት የለም።</div>`;
+        return;
+      }
+      container.innerHTML = reports.map(r => `
+        <div class="bg-white/95 rounded-2xl p-5 card-shadow border border-emerald-200 space-y-3">
+          <div class="flex flex-wrap justify-between items-center border-b pb-2 gap-2">
+            <div>
+              <span class="text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">በቡድን መሪ የተረጋገጠ</span>
+              <h3 class="text-base font-extrabold text-gray-900 mt-1">ባለሙያ: ${r.expertName} | ቀጠና: ${r.block} (${r.date})</h3>
+            </div>
+            ${r.mapUrl ? `<a href="${r.mapUrl}" target="_blank" class="text-xs font-bold text-blue-600 underline">🗺️ ቦታውን በካርታ እይ</a>` : ''}
+          </div>
+          <ul class="text-xs space-y-1.5 text-gray-700">
+            <li><strong>1. መንገድ ፅዳት:</strong> ${r.chk1}</li>
+            <li><strong>2. ሽርክና ማህበራት:</strong> ${r.chk2}</li>
+            <li><strong>3. የጣቢያ ካሜራ:</strong> ${r.chk3}</li>
+            <li><strong>4. ህገወጥ መጣያ ማክሰም:</strong> ${r.chk4}</li>
+            <li><strong>5. ጣቢያ ውበትና ደስትቢን (${r.dustbinCount} ቆጠራ):</strong> ${r.chk5}</li>
+            <li><strong>6. የብሎኮች ዞኒንግ:</strong> ${r.chk6}</li>
+          </ul>
+          <button onclick="approveByCoordinator('${r.id}')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-xl text-xs shadow transition">
+            🏛️ አፅድቅና በቋሚ ዳታቤዝ አስቀምጥ (Approve)
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function approveByCoordinator(id) {
+      const reports = getReports();
+      const idx = reports.findIndex(r => r.id === id);
+      if (idx !== -1) {
+        reports[idx].status = 'approved';
+        reports[idx].coordinatorApprovedAt = new Date().toLocaleString();
+        saveReports(reports);
+        syncToGoogleSheets(reports[idx]);
+        alert("🏛️ ሪፖርቱ ፀድቆ ሳይጠፋ በቋሚ ዳታቤዝ ተቀምጧል!");
+        renderCoordinatorReports();
+      }
+    }
+
+    let chartInstance = null;
+
+    function loadCreatorDashboard() {
+      const cfg = getConfig();
+      document.getElementById('setPassLeader').value = cfg.leaderPass;
+      document.getElementById('setPassCoord').value = cfg.coordPass;
+      document.getElementById('setPassCreator').value = cfg.creatorPass;
+      document.getElementById('setExpCode').value = cfg.expertCode;
+      document.getElementById('googleSheetUrlInput').value = cfg.googleSheetUrl || '';
+
+      const qrDiv = document.getElementById('qrcodeContainer');
+      qrDiv.innerHTML = '';
+      new QRCode(qrDiv, {
+        text: cfg.expertCode,
+        width: 90,
+        height: 90,
+        colorDark: "#be185d",
+        colorLight: "#ffffff"
+      });
+
+      const all = getReports();
+      document.getElementById('statTotal').innerText = all.length;
+      document.getElementById('statPendingLeader').innerText = all.filter(r => r.status === 'pending_leader').length;
+      document.getElementById('statPendingCoord').innerText = all.filter(r => r.status === 'pending_coordinator').length;
+      document.getElementById('statApproved').innerText = all.filter(r => r.status === 'approved').length;
+
+      updateAnalyticsChart();
+      renderCreatorMasterList();
+    }
+
+    function getFilteredReports() {
+      const period = document.getElementById('reportPeriodFilter').value;
+      const all = getReports();
+      if (period === 'all') return all;
+
+      const now = new Date();
+      const daysMap = {
+        weekly: 7,
+        monthly: 30,
+        quarterly: 90,
+        sixMonths: 180,
+        nineMonths: 270,
+        yearly: 365
+      };
+      const cutoff = new Date(now.getTime() - daysMap[period] * 24 * 60 * 60 * 1000);
+      return all.filter(r => new Date(r.date) >= cutoff);
+    }
+
+    function updateAnalyticsChart() {
+      const filtered = getFilteredReports();
+      const approvedCount = filtered.filter(r => r.status === 'approved').length;
+      const leaderWait = filtered.filter(r => r.status === 'pending_leader').length;
+      const coordWait = filtered.filter(r => r.status === 'pending_coordinator').length;
+      const totalDustbins = filtered.reduce((sum, r) => sum + (Number(r.dustbinCount) || 0), 0);
+
+      const ctx = document.getElementById('performanceChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['ጠቅላላ ክትትሎች', 'በቡድን መሪ ያሉ', 'በአስተባባሪ ያሉ', 'የፀደቁ ሪፖርቶች', 'የተቆጠሩ ደስትቢኖች'],
+          datasets: [{
+            label: 'የወረዳ 10 ፅዳት ክትትል አፈፃፀም መረጃ',
+            data: [filtered.length, leaderWait, coordWait, approvedCount, totalDustbins],
+            backgroundColor: ['#ec4899', '#f59e0b', '#3b82f6', '#10b981', '#8b5cf6'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    }
+
+    function exportStyledExcel() {
+      const filtered = getFilteredReports();
+      if (filtered.length === 0) {
+        alert("⚠️ በተመረጠው የጊዜ ገደብ ውስጥ የሚወርድ ሪፖርት የለም!");
+        return;
+      }
+
+      const periodNames = {
+        all: 'አጠቃላይ_ሪፖርት',
+        weekly: 'ሳምንታዊ_ሪፖርት',
+        monthly: 'ወርሃዊ_ሪፖርት',
+        quarterly: 'የሩብ_ዓመት_ሪፖርት',
+        sixMonths: 'የ6_ወር_ሪፖርት',
+        nineMonths: 'የ9_ወር_ሪፖርት',
+        yearly: 'ዓመታዊ_ሪፖርት'
+      };
+      const periodKey = document.getElementById('reportPeriodFilter').value;
+
+      const wb = XLSX.utils.book_new();
+      const wsData = [
+        ["የየካ ክ/ከተማ ወረዳ 10 ፅዳት አስተዳደር ፅ/ቤት - የመስክ ክትትልና ድጋፍ ሪፖርት"],
+        [`የሪፖርት ዓይነት: ${periodNames[periodKey].replace(/_/g, ' ')} | የወጣበት ቀን: ${new Date().toLocaleDateString()}`],
+        [],
+        [
+          "ተ.ቁ",
+          "የክትትል ቀን",
+          "የባለሙያው ስም",
+          "ቀጠና / ብሎክ",
+          "የመንገድ ፅዳት ስምሪት",
+          "የሽርክና ማህበራት ክትትል",
+          "የቅብብሎሽ ጣቢያ ካሜራ",
+          "ህገወጥ መጣያ ማክሰም",
+          "የደስትቢን ዕለት ቆጠራ",
+          "የጣቢያ ውበትና ደስትቢን",
+          "የብሎኮች ዞኒንግ ፅዳት",
+          "GPS መገኛ ቦታ",
+          "የሪፖርቱ ደረጃ (Status)"
+        ]
+      ];
+
+      const statusLabels = {
+        pending_leader: 'በቡድን መሪ እየታየ',
+        pending_coordinator: 'በአስተባባሪ እየታየ',
+        approved: 'የፀደቀ (Approved)'
+      };
+
+      filtered.forEach((r, idx) => {
+        wsData.push([
+          idx + 1,
+          r.date,
+          r.expertName,
+          r.block,
+          r.chk1,
+          r.chk2,
+          r.chk3,
+          r.chk4,
+          r.dustbinCount,
+          r.chk5,
+          r.chk6,
+          r.gps,
+          statusLabels[r.status] || r.status
+        ]);
+      });
+
+      const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+      ws['!merges'] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 12 } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: 12 } }
+      ];
+
+      const titleStyle = {
+        font: { bold: true, sz: 14, color: { rgb: "FEF08A" } },
+        fill: { fgColor: { rgb: "BE185D" } },
+        alignment: { horizontal: "center", vertical: "center" }
+      };
+      const subTitleStyle = {
+        font: { bold: true, sz: 10, color: { rgb: "831843" } },
+        fill: { fgColor: { rgb: "FCE7F3" } },
+        alignment: { horizontal: "center", vertical: "center" }
+      };
+      const headerStyle = {
+        font: { bold: true, sz: 11, color: { rgb: "FFFFFF" } },
+        fill: { fgColor: { rgb: "1F2937" } },
+        alignment: { horizontal: "center", vertical: "center", wrapText: true },
+        border: {
+          top: { style: "thin", color: { rgb: "D1D5DB" } },
+          bottom: { style: "thin", color: { rgb: "D1D5DB" } },
+          left: { style: "thin", color: { rgb: "D1D5DB" } },
+          right: { style: "thin", color: { rgb: "D1D5DB" } }
+        }
+      };
+      const cellStyleEven = {
+        fill: { fgColor: { rgb: "FFFFFF" } },
+        alignment: { vertical: "center", wrapText: true },
+        border: {
+          top: { style: "thin", color: { rgb: "E5E7EB" } },
+          bottom: { style: "thin", color: { rgb: "E5E7EB" } },
+          left: { style: "thin", color: { rgb: "E5E7EB" } },
+          right: { style: "thin", color: { rgb: "E5E7EB" } }
+        }
+      };
+      const cellStyleOdd = {
+        fill: { fgColor: { rgb: "FDF2F8" } },
+        alignment: { vertical: "center", wrapText: true },
+        border: {
+          top: { style: "thin", color: { rgb: "E5E7EB" } },
+          bottom: { style: "thin", color: { rgb: "E5E7EB" } },
+          left: { style: "thin", color: { rgb: "E5E7EB" } },
+          right: { style: "thin", color: { rgb: "E5E7EB" } }
+        }
+      };
+
+      if (ws['A1']) ws['A1'].s = titleStyle;
+      if (ws['A2']) ws['A2'].s = subTitleStyle;
+
+      const cols = ['A','B','C','D','E','F','G','H','I','J','K','L','M'];
+      cols.forEach(col => {
+        if (ws[`${col}4`]) ws[`${col}4`].s = headerStyle;
+      });
+
+      for (let r = 5; r < 5 + filtered.length; r++) {
+        const rowStyle = (r % 2 === 0) ? cellStyleOdd : cellStyleEven;
+        cols.forEach(col => {
+          if (ws[`${col}${r}`]) ws[`${col}${r}`].s = rowStyle;
+        });
+      }
+
+      ws['!cols'] = [
+        { wch: 7 }, { wch: 14 }, { wch: 22 }, { wch: 18 },
+        { wch: 32 }, { wch: 32 }, { wch: 30 }, { wch: 30 },
+        { wch: 18 }, { wch: 32 }, { wch: 30 }, { wch: 24 }, { wch: 22 }
+      ];
+      ws['!rows'] = [{ hpt: 30 }, { hpt: 22 }, { hpt: 10 }, { hpt: 28 }];
+
+      XLSX.utils.book_append_sheet(wb, ws, "Woreda10_Report");
+      XLSX.writeFile(wb, `Woreda10_Sanitation_${periodNames[periodKey]}.xlsx`);
+    }
+
+    function savePasswords() {
+      const cfg = getConfig();
+      cfg.leaderPass = document.getElementById('setPassLeader').value.trim() || '1111';
+      cfg.coordPass = document.getElementById('setPassCoord').value.trim() || '2222';
+      cfg.creatorPass = document.getElementById('setPassCreator').value.trim() || '3333';
+      cfg.expertCode = document.getElementById('setExpCode').value.trim().toUpperCase() || 'W10-EXP';
+      saveConfig(cfg);
+      loadCreatorDashboard();
+      alert("✅ የሁሉም ተጠቃሚዎች የይለፍ ቃልና የQR ኮድ በተሳካ ሁኔታ ተቀይሯል!");
+    }
+
+    function saveGoogleSheetUrl() {
+      const cfg = getConfig();
+      cfg.googleSheetUrl = document.getElementById('googleSheetUrlInput').value.trim();
+      saveConfig(cfg);
+      alert("☁️ የGoogle Sheets ዳታቤዝ ሊንክ ተቀምጧል! ከአሁን በኋላ የሚላኩ ሪፖርቶች በቀጥታ ወደ Google Sheets ይገባሉ።");
+    }
+
+    function syncToGoogleSheets(reportData) {
+      const cfg = getConfig();
+      if (!cfg.googleSheetUrl) return;
+      fetch(cfg.googleSheetUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(reportData)
+      }).catch(() => console.log("Cloud sync queued locally"));
+    }
+
+    function renderCreatorMasterList() {
+      const container = document.getElementById('creatorMasterList');
+      const all = getReports();
+      if (all.length === 0) {
+        container.innerHTML = `<p class="text-xs text-gray-500">እስካሁን የተመዘገበ ሪፖርት የለም።</p>`;
+        return;
+      }
+      const badgeMap = {
+        pending_leader: '<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded text-[11px] font-bold">በቡድን መሪ ያለ</span>',
+        pending_coordinator: '<span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-[11px] font-bold">በአስተባባሪ ያለ</span>',
+        approved: '<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-[11px] font-bold">የፀደቀ</span>'
+      };
+      container.innerHTML = all.map(r => `
+        <div class="p-3.5 border rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs bg-gray-50">
+          <div>
+            <p class="font-extrabold text-gray-900">${r.date} — ${r.expertName} (${r.block})</p>
+            <p class="text-gray-600 mt-0.5">ደስትቢን ቆጠራ: <strong>${r.dustbinCount}</strong> | GPS: ${r.gps}</p>
+          </div>
+          <div>${badgeMap[r.status]}</div>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>
